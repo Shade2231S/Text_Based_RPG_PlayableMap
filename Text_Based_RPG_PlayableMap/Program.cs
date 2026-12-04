@@ -16,8 +16,15 @@ namespace Text_Based_RPG_PlayableMap
         static int mapHeight;
         static int mapPositionX = 40;
         static int mapPositionY = 0;
+        static int playerPosX = 1;
+        static int playerPosY = 1;
+        static int enemyPosX = 12;
+        static int enemyPosY = 9;
+        static string playerAvatar = "@";
+        static string enemyAvatar = "&";
         static void Main(string[] args)
-        {           
+        {
+            Console.CursorVisible = false;
             Console.WriteLine("Playable Map!");
             Console.WriteLine("_____________________");
             Console.WriteLine();
@@ -45,7 +52,6 @@ namespace Text_Based_RPG_PlayableMap
                 }
             }
 
-
             //foreach (string row in mapdata)
             //{
             //    // [0][0] is the top right conner of row
@@ -53,7 +59,22 @@ namespace Text_Based_RPG_PlayableMap
 
             //}
 
+            bool gameover = false;
+            while (gameover == false)
+            {
 
+                Console.Clear();
+                DrawMap();
+                DrawPlayer();
+                DrawEnemy();
+                
+                PlayerUpdate();
+                EnemyUpdate();
+                MapUpdate();
+                              
+            }
+
+            Console.Clear();
             DrawMap();
             Console.WriteLine("_____________________");
             Console.WriteLine();
@@ -65,12 +86,37 @@ namespace Text_Based_RPG_PlayableMap
         {
             for (int y = 0; y < mapHeight; y++)
             {
+                
                 for (int x = 0; x < mapWidth; x++)
                 {
+                    MapColor(x, y);
                     Console.Write(map[x, y]);
+                    Console.ResetColor();
+                    //Console.WriteLine(x + ' ' + y );
                 }
                 Console.WriteLine();
             }
+        }
+        static void MapColor(int x, int y)
+        {
+            if (map[x, y] == '#') Console.ForegroundColor = ConsoleColor.Green;
+            if (map[x, y] == '#') Console.BackgroundColor = ConsoleColor.DarkGreen;
+            if (map[x, y] == ' ') Console.ForegroundColor = ConsoleColor.Black;
+            if (map[x, y] == ' ') Console.BackgroundColor = ConsoleColor.Black;
+        }
+        static void DrawPlayer()
+        {
+            Console.SetCursorPosition(playerPosX, playerPosY);
+            Console.Write(playerAvatar);
+        }
+        static void DrawEnemy()
+        {
+            Console.SetCursorPosition(enemyPosX, enemyPosY);
+            Console.Write(enemyAvatar);
+        }
+        static void MapUpdate()
+        {
+
         }
         static void PlayerMove()
         {
@@ -78,15 +124,56 @@ namespace Text_Based_RPG_PlayableMap
         }
         static void PlayerUpdate()
         {
+            // read player input
+            ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
+            int dx = 0;
+            int dy = 0;
+            
+
+            while (Console.KeyAvailable)
+            {
+                keyInfo = Console.ReadKey(true);
+            }
+
+            if (keyInfo.Key == ConsoleKey.W) dy = -1;
+            if (keyInfo.Key == ConsoleKey.A) dx = -1;
+            if (keyInfo.Key == ConsoleKey.S) dy = 1;            
+            if (keyInfo.Key == ConsoleKey.D) dx = 1;
+
+            char nextTile = map[playerPosX + dx, playerPosY + dy];
+
+            if (IsWall(nextTile)) return;
+
+            playerPosX = playerPosX + dx;
+            playerPosY = playerPosY + dy;
         }
-        static void EnemyMove()
+        static bool IsWall(char tile)
         {
-
+            if (tile == '#') return true;
+            return false;
         }
         static void EnemyUpdate()
         {
+            ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
+            int dx = 0;
+            int dy = 0;
+
+
+            // enemy follows player (but off-course)
+            if (enemyPosX < playerPosX) enemyPosX++;
+            else if (enemyPosX > playerPosX) enemyPosX--;
+            if (enemyPosX < playerPosY) enemyPosY++;
+            else if (enemyPosX > playerPosY) enemyPosY--;
+
+            char nextTile = map[enemyPosX + dx, enemyPosY + dy];
+
+
+            if (IsWall(nextTile)) return;
+
+            enemyPosX = enemyPosX + dx;
+            enemyPosY = enemyPosY + dy;
         }
     }
 }
