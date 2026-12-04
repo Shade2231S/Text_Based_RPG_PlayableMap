@@ -118,10 +118,6 @@ namespace Text_Based_RPG_PlayableMap
         {
 
         }
-        static void PlayerMove()
-        {
-
-        }
         static void PlayerUpdate()
         {
             // read player input
@@ -157,23 +153,25 @@ namespace Text_Based_RPG_PlayableMap
         {
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-            int dx = 0;
-            int dy = 0;
+            int previousx = enemyPosX;
+            int previousy = enemyPosY;
 
+            // makes sure enemy does not move into wall (dosn't work)
+            char nextTile = map[previousx, previousy];
 
-            // enemy follows player (but off-course)
+            if (IsWall(nextTile)) 
+            {
+                enemyPosX = previousx;
+                enemyPosY = previousy;
+            }
+
+            // enemy follows player 
             if (enemyPosX < playerPosX) enemyPosX++;
             else if (enemyPosX > playerPosX) enemyPosX--;
-            if (enemyPosX < playerPosY) enemyPosY++;
-            else if (enemyPosX > playerPosY) enemyPosY--;
-
-            char nextTile = map[enemyPosX + dx, enemyPosY + dy];
+            if (enemyPosY < playerPosY) enemyPosY++;
+            else if (enemyPosY > playerPosY) enemyPosY--;
 
 
-            if (IsWall(nextTile)) return;
-
-            enemyPosX = enemyPosX + dx;
-            enemyPosY = enemyPosY + dy;
         }
     }
 }
